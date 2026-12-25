@@ -20,7 +20,7 @@ jobs:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: pnpm }
@@ -40,7 +40,7 @@ jobs:
     env:
       COMPOSE_FILE: docker-compose.yml:docker-compose.demo.yml
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Start the stack
         run: |
           {
@@ -92,7 +92,7 @@ jobs:
     strategy:
       matrix: { app: [api, web] }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker build -f apps/${{ matrix.app }}/Dockerfile -t breach-watch-${{ matrix.app }}:${{ github.sha }} .
       - name: Scan image (Trivy, fail on fixable HIGH/CRITICAL)
         run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/.trivyignore:/.trivyignore:ro" aquasec/trivy:0.69.3 image --ignorefile /.trivyignore --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed breach-watch-${{ matrix.app }}:${{ github.sha }}
