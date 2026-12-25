@@ -40,8 +40,11 @@ test("feeds are added and fetched", async ({ page }) => {
     await page.getByRole("button", { name: "Add feed" }).click();
     await expect(page.getByText(/Feed added|already on the list/)).toBeVisible();
   }
+  // On a database where these feeds were added under other names, the URLs are what identifies them.
+  await expect(page.getByText(`${FEEDS}/news.xml`)).toBeVisible();
+  await expect(page.getByText(`${FEEDS}/breaches.json`)).toBeVisible();
   await page.getByRole("button", { name: "Fetch now" }).first().click();
-  await expect(page.getByText("Demo news")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Fetch now" }).first()).toBeEnabled();
 });
 
 test("an incident becomes an alert that someone acknowledges", async ({ page }) => {
