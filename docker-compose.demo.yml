@@ -1,0 +1,20 @@
+# Adds a stand-in for the outside world that runs on this computer (apps/api/demo/feeds.mjs): a news feed, a breach list and
+# a webhook receiver at http://feeds:8080. It lets the API and worker call plain-http, private addresses, so never use it in production.
+# docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d
+services:
+  api:
+    environment: { ALLOW_PRIVATE_URLS: "true" }
+  worker:
+    environment: { ALLOW_PRIVATE_URLS: "true", POLL_INTERVAL_MS: "500" }
+  feeds:
+    image: node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5
+    command: ["node", "/demo/feeds.mjs", "8080"]
+    volumes: ["./apps/api/demo:/demo:ro"]
+    user: node
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports: ["127.0.0.1:${FEEDS_PORT:-8080}:8080"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 5s

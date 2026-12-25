@@ -1,0 +1,12 @@
+node_modules
+dist
+.turbo
+.env
+*.log
+coverage
+.next
+test-results
+playwright-report
+*.tsbuildinfo
+# next dev writes this
+apps/web/AGENTS.md
